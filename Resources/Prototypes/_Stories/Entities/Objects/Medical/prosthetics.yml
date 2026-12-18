@@ -1,0 +1,90 @@
+- type: entity
+  parent: BaseItem
+  id: STProstheticBase
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Stories/Objects/Medical/prosthetics.rsi
+    state: l_arm
+  - type: Item
+    size: Normal
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticLeftArm
+  name: robotic left arm
+  components:
+  - type: Sprite
+    state: l_arm
+  - type: LimbProsthetic
+    zone: LeftArm
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticRightArm
+  name: robotic right arm
+  components:
+  - type: Sprite
+    state: r_arm
+  - type: LimbProsthetic
+    zone: RightArm
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticLeftHand
+  name: robotic left hand
+  components:
+  - type: Sprite
+    state: l_hand
+  - type: LimbProsthetic
+    zone: LeftHand
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticRightHand
+  name: robotic right hand
+  components:
+  - type: Sprite
+    state: r_hand
+  - type: LimbProsthetic
+    zone: RightHand
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticLeftLeg
+  name: robotic left leg
+  components:
+  - type: Sprite
+    state: l_leg
+  - type: LimbProsthetic
+    zone: LeftLeg
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticRightLeg
+  name: robotic right leg
+  components:
+  - type: Sprite
+    state: r_leg
+  - type: LimbProsthetic
+    zone: RightLeg
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticLeftFoot
+  name: robotic left foot
+  components:
+  - type: Sprite
+    state: l_foot
+  - type: LimbProsthetic
+    zone: LeftFoot
+
+- type: entity
+  parent: STProstheticBase
+  id: STProstheticRightFoot
+  name: robotic right foot
+  components:
+  - type: Sprite
+    state: r_foot
+  - type: LimbProsthetic
+    zone: RightFoot

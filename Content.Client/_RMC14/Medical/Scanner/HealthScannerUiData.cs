@@ -9,14 +9,15 @@ using Content.Shared._RMC14.Medical.HUD.Components;
 using Content.Shared._RMC14.Medical.HUD.Systems;
 using Content.Shared._RMC14.Medical.Scanner;
 using Content.Shared._RMC14.Medical.Unrevivable;
-using Content.Shared._RMC14.Medical.Wounds;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Prototypes;
+using Content.Shared.FixedPoint;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Temperature;
 using Robust.Client.Graphics;
+using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
@@ -40,7 +41,6 @@ public sealed partial class HealthScannerUiData
     private readonly RottingSystem _rot;
     private readonly SkillsSystem _skills;
     private readonly RMCUnrevivableSystem _unrevivable;
-    private readonly SharedWoundsSystem _wounds;
 
     private readonly Dictionary<EntProtoId<SkillDefinitionComponent>, int> _bloodPackSkill = new() { ["RMCSkillSurgery"] = 1 };
     private readonly Dictionary<EntProtoId<SkillDefinitionComponent>, int> _defibSkill = new() { ["RMCSkillMedical"] = 2 };
@@ -63,7 +63,6 @@ public sealed partial class HealthScannerUiData
         _rot = _entities.System<RottingSystem>();
         _skills = _entities.System<SkillsSystem>();
         _unrevivable = _entities.System<RMCUnrevivableSystem>();
-        _wounds = _entities.System<SharedWoundsSystem>();
     }
 
     public void PopulateHealthScan(HealthScannerWindow window, HealthScanState uiState)
@@ -75,15 +74,15 @@ public sealed partial class HealthScannerUiData
 
         window.PatientLabel.Text = Loc.GetString("rmc-health-analyzer-patient", ("name", Identity.Name(target, _entities, _player.LocalEntity)));
 
-        AddGroup(uiState.Damage, uiState.Wounds, uiState.WoundTypes, window.BruteLabel, Color.FromHex("#DF3E3E"), BruteGroup, Loc.GetString("rmc-health-analyzer-brute"));
-        AddGroup(uiState.Damage, uiState.Wounds, uiState.WoundTypes, window.BurnLabel, Color.FromHex("#FFB833"), BurnGroup, Loc.GetString("rmc-health-analyzer-burn"));
-        AddGroup(uiState.Damage, uiState.Wounds, uiState.WoundTypes, window.ToxinLabel, Color.FromHex("#25CA4C"), ToxinGroup, Loc.GetString("rmc-health-analyzer-toxin"));
-        AddGroup(uiState.Damage, uiState.Wounds, uiState.WoundTypes, window.OxygenLabel, Color.FromHex("#2E93DE"), AirlossGroup, Loc.GetString("rmc-health-analyzer-oxygen"));
+        AddGroup(uiState.Damage, uiState.HasUntreatedBrute, window.BruteLabel, Color.FromHex("#DF3E3E"), BruteGroup, Loc.GetString("rmc-health-analyzer-brute"));
+        AddGroup(uiState.Damage, uiState.HasUntreatedBurn, window.BurnLabel, Color.FromHex("#FFB833"), BurnGroup, Loc.GetString("rmc-health-analyzer-burn"));
+        AddGroup(uiState.Damage, false, window.ToxinLabel, Color.FromHex("#25CA4C"), ToxinGroup, Loc.GetString("rmc-health-analyzer-toxin"));
+        AddGroup(uiState.Damage, false, window.OxygenLabel, Color.FromHex("#2E93DE"), AirlossGroup, Loc.GetString("rmc-health-analyzer-oxygen"));
 
         if (uiState.Damage.DamageDict.GetValueOrDefault(GeneticGroup) > 0)
         {
             window.CloneBox.Visible = true;
-            AddGroup(uiState.Damage, uiState.Wounds, uiState.WoundTypes, window.CloneLabel, Color.FromHex("#02c9c0"), GeneticGroup, Loc.GetString("rmc-health-analyzer-clone"));
+            AddGroup(uiState.Damage, false, window.CloneLabel, Color.FromHex("#02c9c0"), GeneticGroup, Loc.GetString("rmc-health-analyzer-clone"));
         }
         else
         {
@@ -197,7 +196,9 @@ public sealed partial class HealthScannerUiData
         window.ChemicalContentsSeparator.Visible = anyChemicals;
         window.ChemicalsContainer.Visible = anyChemicals;
 
-        window.BloodTypeLabel.Text = "Blood:";
+        window.BloodTypeLabel.Text = uiState.BloodType != null
+            ? Loc.GetString("st-scanner-blood-typed", ("type", uiState.BloodType))
+            : Loc.GetString("st-scanner-blood");
         var bloodMsg = new FormattedMessage();
         bloodMsg.PushColor(Color.FromHex("#25B732"));
 
@@ -237,6 +238,10 @@ public sealed partial class HealthScannerUiData
         pulseMsg.AddText(uiState.Pulse);
         window.PulseLabel.SetMessage(pulseMsg);
 
+        // Stories-NewMed-Start
+        UpdateCM13ScannerSections(uiState, window);
+        // Stories-NewMed-End
+
         window.AdviceContainer.RemoveAllChildren();
         // Medication Advice
         if (!isPermaDead)
@@ -257,13 +262,195 @@ public sealed partial class HealthScannerUiData
         }
     }
 
+    // Stories-NewMed-Start
+    private static void UpdateCM13ScannerSections(HealthScanState uiState, HealthScannerWindow window)
+    {
+        window.AlertsBannerContainer.RemoveAllChildren();
+        var showPainCrit = uiState.State == MobState.Alive && uiState.InPainCrit;
+        if (showPainCrit)
+            AddBanner(window.AlertsBannerContainer, Loc.GetString("st-scanner-banner-pain-crit"), "#B02020");
+        if (uiState.HeartBroken)
+            AddBanner(window.AlertsBannerContainer, Loc.GetString("st-scanner-banner-heart-ruptured"), "#C02020");
+        if (uiState.LungRuptured)
+            AddBanner(window.AlertsBannerContainer, Loc.GetString("st-scanner-banner-lung-ruptured"), "#C05018");
+
+        if (uiState.State != MobState.Dead && !string.IsNullOrEmpty(uiState.PainLevel))
+        {
+            window.PainRow.Visible = true;
+            var painColor = showPainCrit ? "#FF3333" : uiState.PainLevel switch
+            {
+                "Numb" => "#5CE1E6",
+                "Horrible" or "Severe" => "#FF4444",
+                "High" or "Moderate" => "#FFB833",
+                "Low" => "#D8D855",
+                _ => "#25B732",
+            };
+            var painText = showPainCrit
+                ? Loc.GetString("st-scanner-pain-crit")
+                : Loc.GetString($"st-pain-level-{uiState.PainLevel.ToLowerInvariant()}");
+            window.PainLabel.SetMarkup($"[color={painColor}][bold]{painText}[/bold][/color]");
+        }
+        else
+        {
+            window.PainRow.Visible = false;
+        }
+
+        window.LimbsContainer.RemoveAllChildren();
+        var hasLimbs = uiState.Limbs != null && uiState.Limbs.Count > 0;
+        window.LimbsDamagedLabel.Visible = hasLimbs;
+        window.LimbsDamagedSeparator.Visible = hasLimbs;
+        window.LimbsContainer.Visible = hasLimbs;
+
+        if (hasLimbs && uiState.Limbs != null)
+        {
+            var header = new BoxContainer
+            {
+                Orientation = BoxContainer.LayoutOrientation.Horizontal,
+                Margin = new Thickness(0, 0, 0, 2),
+            };
+            header.AddChild(new Label { Text = Loc.GetString("st-scanner-col-limb"), MinWidth = 95, Modulate = Color.FromHex("#8FA8C8") });
+            var bruteHdr = new RichTextLabel { MinWidth = 65 };
+            bruteHdr.SetMarkup($"[color=#FF4444][bold]{Loc.GetString("st-scanner-col-brute")}[/bold][/color]");
+            header.AddChild(bruteHdr);
+            var burnHdr = new RichTextLabel { MinWidth = 65 };
+            burnHdr.SetMarkup($"[color=#FFB833][bold]{Loc.GetString("st-scanner-col-burn")}[/bold][/color]");
+            header.AddChild(burnHdr);
+            header.AddChild(new Label
+            {
+                Text = Loc.GetString("st-scanner-untreated-hint"),
+                HorizontalExpand = true,
+                Align = Label.AlignMode.Right,
+                Modulate = Color.FromHex("#AAAAAA"),
+            });
+            window.LimbsContainer.AddChild(header);
+
+            for (var i = 0; i < uiState.Limbs.Count; i++)
+            {
+                var limb = uiState.Limbs[i];
+                var rowBg = new PanelContainer();
+                if (i % 2 == 0)
+                {
+                    rowBg.PanelOverride = new StyleBoxFlat
+                    {
+                        BackgroundColor = Color.FromHex("#FFFFFF0D"),
+                        ContentMarginTopOverride = 2,
+                        ContentMarginBottomOverride = 2,
+                        ContentMarginLeftOverride = 3,
+                        ContentMarginRightOverride = 3,
+                    };
+                }
+
+                var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+                row.AddChild(new Label { Text = Loc.GetString($"st-zone-{limb.Name.ToLowerInvariant()}"), MinWidth = 95 });
+
+                if (limb.Missing)
+                {
+                    var miss = new RichTextLabel();
+                    miss.SetMarkup($"[color=#FF3333][bold]{Loc.GetString("st-scanner-missing")}[/bold][/color]");
+                    row.AddChild(miss);
+                }
+                else
+                {
+                    var bruteText = !limb.Bandaged && limb.Brute > FixedPoint2.Zero && !limb.Robotic
+                        ? $"{{{limb.Brute}}}"
+                        : $"{limb.Brute}";
+                    var bruteColor = limb.Brute > FixedPoint2.Zero ? "#FF4444" : "#FFFFFF";
+                    var bruteLbl = new RichTextLabel { MinWidth = 65 };
+                    bruteLbl.SetMarkup($"[color={bruteColor}]{bruteText}[/color]");
+                    row.AddChild(bruteLbl);
+
+                    var burnText = !limb.Salved && limb.Burn > FixedPoint2.Zero && !limb.Robotic
+                        ? $"{{{limb.Burn}}}"
+                        : $"{limb.Burn}";
+                    var burnColor = limb.Burn > FixedPoint2.Zero ? "#FFB833" : "#FFFFFF";
+                    var burnLbl = new RichTextLabel { MinWidth = 65 };
+                    burnLbl.SetMarkup($"[color={burnColor}]{burnText}[/color]");
+                    row.AddChild(burnLbl);
+
+                    var statusTags = new System.Text.StringBuilder();
+                    if (limb.Bleeding) statusTags.Append($"[color=#FF3333][bold]\\[{Loc.GetString("st-scanner-tag-bleeding")}\\][/bold][/color] ");
+                    if (limb.InternalBleeding) statusTags.Append($"[color=#FF3333][bold]\\[{Loc.GetString("st-scanner-tag-ib")}\\][/bold][/color] ");
+                    if (limb.Broken) statusTags.Append($"[color=#FFFFFF][bold]\\[{Loc.GetString("st-scanner-tag-fractured")}\\][/bold][/color] ");
+                    if (limb.Splinted) statusTags.Append($"[color=#33FF33][bold]\\[{Loc.GetString("st-scanner-tag-splinted")}\\][/bold][/color] ");
+                    if (limb.ThirdDegreeBurns) statusTags.Append($"[color=#FF3333][bold]\\[{Loc.GetString("st-scanner-tag-third-degree")}\\][/bold][/color] ");
+                    if (limb.Eschar) statusTags.Append($"[color=#FF3333][bold]\\[{Loc.GetString("st-scanner-tag-eschar")}\\][/bold][/color] ");
+                    if (limb.Robotic)
+                    {
+                        var cyberTag = Loc.GetString(limb.UncalibratedProsthetic
+                            ? "st-scanner-tag-cybernetic-broken"
+                            : "st-scanner-tag-cybernetic");
+                        statusTags.Append(limb.UncalibratedProsthetic
+                            ? $"[color=#FF3333][bold]\\[{cyberTag}\\][/bold][/color] "
+                            : $"[color=#33CC33][bold]\\[{cyberTag}\\][/bold][/color] ");
+                    }
+                    if (limb.OpenIncision) statusTags.Append($"[color=#FF3333][bold]\\[{Loc.GetString("st-scanner-tag-incision")}\\][/bold][/color] ");
+                    if (limb.EmbeddedCount > 0) statusTags.Append($"[color=#FFFFFF][bold]\\[{Loc.GetString("st-scanner-tag-embedded", ("count", limb.EmbeddedCount))}\\][/bold][/color] ");
+
+                    if (statusTags.Length > 0)
+                    {
+                        var tagsLbl = new RichTextLabel { HorizontalExpand = true };
+                        tagsLbl.SetMarkup(statusTags.ToString().TrimEnd());
+                        row.AddChild(tagsLbl);
+                    }
+                }
+
+                rowBg.AddChild(row);
+                window.LimbsContainer.AddChild(rowBg);
+            }
+        }
+
+        window.OrgansContainer.RemoveAllChildren();
+        var hasOrgans = uiState.Organs != null && uiState.Organs.Count > 0;
+        window.OrgansDamagedLabel.Visible = hasOrgans;
+        window.OrgansDamagedSeparator.Visible = hasOrgans;
+        window.OrgansContainer.Visible = hasOrgans;
+
+        if (hasOrgans && uiState.Organs != null)
+        {
+            foreach (var organ in uiState.Organs)
+            {
+                var row = new BoxContainer { Orientation = BoxContainer.LayoutOrientation.Horizontal };
+                row.AddChild(new Label { Text = Loc.GetString($"st-organ-{organ.Name.ToLowerInvariant()}"), MinWidth = 100 });
+                var color = organ.Status == "Bruised" ? "#FFB833" : "#FF3333";
+                var statusText = Loc.GetString($"st-organ-status-{organ.Status.ToLowerInvariant()}");
+                var statusSummary = FormattedMessage.EscapeText(Loc.GetString("st-scanner-organ-status", ("status", statusText), ("damage", $"{organ.Damage:F0}")));
+                var lbl = new RichTextLabel();
+                var robo = organ.Robotic ? $" [color=#5599FF][bold]{FormattedMessage.EscapeText(Loc.GetString("st-scanner-organ-robotic"))}[/bold][/color]" : "";
+                lbl.SetMarkup($"[color={color}][bold]{statusSummary}[/bold][/color]{robo}");
+                row.AddChild(lbl);
+                window.OrgansContainer.AddChild(row);
+            }
+        }
+    }
+
+    private static void AddBanner(BoxContainer container, string text, string hexColor)
+    {
+        var panel = new PanelContainer
+        {
+            Margin = new Thickness(0, 2),
+            PanelOverride = new StyleBoxFlat
+            {
+                BackgroundColor = Color.FromHex(hexColor),
+                ContentMarginTopOverride = 3,
+                ContentMarginBottomOverride = 3,
+                ContentMarginLeftOverride = 6,
+                ContentMarginRightOverride = 6,
+            },
+        };
+        var lbl = new RichTextLabel { HorizontalAlignment = Control.HAlignment.Center };
+        lbl.SetMarkup($"[bold]{FormattedMessage.EscapeText(text)}[/bold]");
+        panel.AddChild(lbl);
+        container.AddChild(panel);
+    }
+    // Stories-NewMed-End
+
     private void RequestOpenHolocardUi(NetEntity target)
     {
         if (_player.LocalEntity is not null && _entities.GetEntity(target) is { Valid: true })
             _entities.EntityNetManager.SendSystemNetworkMessage(new OpenHolocardFromScanEvent(target));
     }
 
-    private void AddGroup(DamageSpecifier damageSpec, List<Wound> wounds, Dictionary<ProtoId<DamageGroupPrototype>, WoundType> woundTypes, RichTextLabel label, Color color, ProtoId<DamageGroupPrototype> group, string labelStr)
+    private void AddGroup(DamageSpecifier damageSpec, bool hasUntreated, RichTextLabel label, Color color, ProtoId<DamageGroupPrototype> group, string labelStr)
     {
         var msg = new FormattedMessage();
         msg.AddText($"{labelStr}: ");
@@ -272,7 +459,7 @@ public sealed partial class HealthScannerUiData
         var damage = damageSpec.GetDamagePerGroup(_protoManager).GetValueOrDefault(group)
             .Int()
             .ToString(CultureInfo.InvariantCulture);
-        msg.AddText(_wounds.HasUntreated(wounds, woundTypes, group)
+        msg.AddText(hasUntreated
             ? $"{{{damage}}}"
             : $"{damage}");
 
@@ -282,14 +469,8 @@ public sealed partial class HealthScannerUiData
 
     private void MedicalAdvice(EntityUid target, HealthScanState uiState, HealthScannerWindow window)
     {
-        var hasBruteWounds = false;
-        var hasBurnWounds = false;
-
-        if (_wounds.HasUntreated(uiState.Wounds, uiState.WoundTypes, BruteGroup))
-            hasBruteWounds = true;
-
-        if (_wounds.HasUntreated(uiState.Wounds, uiState.WoundTypes, BurnGroup))
-            hasBurnWounds = true;
+        var hasBruteWounds = uiState.HasUntreatedBrute;
+        var hasBurnWounds = uiState.HasUntreatedBurn;
 
         if (_player.LocalEntity is not { } viewer)
             return;
@@ -403,6 +584,68 @@ public sealed partial class HealthScannerUiData
         }
 
         // TODO RMC14 Clone damage advice
+        // Stories-NewMed-Start
+        if (uiState.Limbs != null)
+        {
+            var needIb = false;
+            var needFracture = false;
+            var needEschar = false;
+            var needThirdDegree = false;
+            var needShrapnel = false;
+            var needIncision = false;
+            var needMissing = false;
+            var needCybernetic = false;
+
+            foreach (var limb in uiState.Limbs)
+            {
+                if (limb.InternalBleeding) needIb = true;
+                if (limb.Broken && !limb.Splinted) needFracture = true;
+                if (limb.Eschar) needEschar = true;
+                if (limb.ThirdDegreeBurns && !limb.Eschar) needThirdDegree = true;
+                if (limb.EmbeddedCount > 0) needShrapnel = true;
+                if (limb.OpenIncision) needIncision = true;
+                if (limb.Missing) needMissing = true;
+                if (limb.UncalibratedProsthetic) needCybernetic = true;
+            }
+
+            if (needIb) AddAdvice(Loc.GetString("st-scanner-advice-ib"), window);
+            if (needFracture) AddAdvice(Loc.GetString("st-scanner-advice-fracture"), window);
+            if (needEschar) AddAdvice(Loc.GetString("st-scanner-advice-eschar"), window);
+            if (needThirdDegree) AddAdvice(Loc.GetString("st-scanner-advice-third-degree"), window);
+            if (needShrapnel) AddAdvice(Loc.GetString("st-scanner-advice-shrapnel"), window);
+            if (needIncision) AddAdvice(Loc.GetString("st-scanner-advice-incision"), window);
+            if (needMissing) AddAdvice(Loc.GetString("st-scanner-advice-missing"), window);
+            if (needCybernetic) AddAdvice(Loc.GetString("st-scanner-advice-cybernetic"), window);
+        }
+
+        if (uiState.HeartBroken)
+            AddAdvice(Loc.GetString("st-scanner-advice-heart"), window);
+        if (uiState.LungRuptured)
+            AddAdvice(Loc.GetString("st-scanner-advice-lungs"), window);
+
+        if (uiState.Organs != null && uiState.Organs.Count > 0)
+        {
+            var hasBrain = false;
+            var hasEyes = false;
+            foreach (var organ in uiState.Organs)
+            {
+                if (organ.Name == "Brain") hasBrain = true;
+                if (organ.Name == "Eyes") hasEyes = true;
+            }
+
+            AddAdvice(Loc.GetString("st-scanner-advice-organs"), window);
+            if (hasBrain) AddAdvice(Loc.GetString("st-scanner-advice-brain"), window);
+            if (hasEyes) AddAdvice(Loc.GetString("st-scanner-advice-eyes"), window);
+        }
+
+        if (uiState.State == MobState.Alive)
+        {
+            if (uiState.InPainCrit || uiState.PainLevel is "Horrible" or "Severe")
+                AddAdvice(Loc.GetString("st-scanner-advice-pain-high"), window);
+            else if (uiState.PainLevel is "High" or "Moderate")
+                AddAdvice(Loc.GetString("st-scanner-advice-pain-mod"), window);
+        }
+        // Stories-NewMed-End
     }
 
     private static void AddAdvice(string text, HealthScannerWindow window)

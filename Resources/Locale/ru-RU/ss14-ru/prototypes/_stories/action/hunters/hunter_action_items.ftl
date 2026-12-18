@@ -22,3 +22,5 @@ ent-STActionToggleBracerAttachments = Выдвинуть/Убрать лезви
     .desc = Выдвигает или убирает лезвия на ваших наручах.
 ent-STActionToggleTranslator = Использовать переводчик
     .desc = Воспроизводит сообщение с наруча для тех, кто находится поблизости.
+ent-STActionTogglePowerArmorApBoost = Toggle AP Boost
+    .desc = Activate enhanced armor-piercing resistance. Drains bracer power while active.

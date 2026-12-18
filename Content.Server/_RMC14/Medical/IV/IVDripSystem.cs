@@ -5,6 +5,7 @@ using Content.Server.Chat.Systems;
 using Content.Server.PowerCell;
 using Content.Shared.PowerCell.Components;
 using Content.Shared._RMC14.Medical.IV;
+using Content.Shared._Stories.Medical.Blood;
 using Content.Shared.Body.Components;
 using Content.Shared.Chat.Prototypes;
 using Content.Shared.Chemistry.Components;
@@ -19,6 +20,9 @@ namespace Content.Server._RMC14.Medical.IV;
 
 public sealed partial class IVDripSystem : SharedIVDripSystem
 {
+    // Stories-NewMed-Start
+    [Dependency] private BloodTypeSystem _bloodType = default!;
+    // Stories-NewMed-End
     [Dependency] private ChatSystem _chat = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private PowerCellSystem _powerCell = default!;
@@ -101,6 +105,17 @@ public sealed partial class IVDripSystem : SharedIVDripSystem
                     _solutionContainer.TryTransferSolution(bloodSolutionEnt, packSol, ivComp.TransferAmount);
                     _solutionContainer.TryAddSolution(packSolEnt.Value, excludedSolution);
                     Dirty(packSolEnt.Value);
+
+                    // Stories-NewMed-Start
+                    if (TryComp<BloodTypeComponent>(pack, out var packBlood) &&
+                        TryComp<BloodTypeComponent>(attachedTo, out var targetBlood) &&
+                        !_bloodType.IsCompatible(packBlood.BloodType, targetBlood.BloodType) &&
+                        TryComp<BloodstreamComponent>(attachedTo, out var streamComp) &&
+                        _solutionContainer.TryGetSolution(attachedTo, streamComp.ChemicalSolutionName, out var chemSolEnt, out _))
+                    {
+                        _solutionContainer.TryAddReagent(chemSolEnt.Value, "RMCGenericToxin", ivComp.TransferAmount * 0.5f, out _);
+                    }
+                    // Stories-NewMed-End
                 }
             }
             else
@@ -109,6 +124,16 @@ public sealed partial class IVDripSystem : SharedIVDripSystem
                 {
                     _solutionContainer.TryTransferSolution(packSolEnt.Value, streamSol, ivComp.TransferAmount);
                     Dirty(streamSolEnt.Value);
+
+                    // Stories-NewMed-Start
+                    if (TryComp<BloodTypeComponent>(pack, out var packBlood) &&
+                        TryComp<BloodTypeComponent>(attachedTo, out var targetBlood))
+                    {
+                        packBlood.BloodType = targetBlood.BloodType;
+                        packBlood.RandomizeOnInit = false;
+                        Dirty(pack, packBlood);
+                    }
+                    // Stories-NewMed-End
                 }
             }
 

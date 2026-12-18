@@ -27,6 +27,15 @@
       - id: CMTraumaKit10
         points: 2
         recommended: true
+      # Stories-NewMed-Start
+      - id: STSplint5
+        points: 1
+        recommended: true
+      - id: STNanoSplint5
+        points: 3
+      - id: STBloodPackOMinus
+        points: 4
+      # Stories-NewMed-End
     #    CMMedicalSplints: 1P
 #        recommended: true
       - id: CMBloodPackFull # TODO RMC14 O-
@@ -61,6 +70,20 @@
       - id: CMPillCanisterKelotane
         points: 5
         recommended: true
+      # Stories-NewMed-Start
+      - id: STPillCanisterPeridaxon
+        points: 5
+      - id: STPillCanisterTramadol
+        points: 5
+      - id: STPillCanisterOxycodone
+        points: 6
+      - id: STPillCanisterParacetamol
+        points: 4
+      - id: STPillCanisterAlkysine
+        points: 5
+      - id: STPillCanisterQuickclot
+        points: 5
+      # Stories-NewMed-End
 #      - id: CMPillCanisterPeridaxon
 #        points: 5
 #      - id: CMPillCanisterTramadol

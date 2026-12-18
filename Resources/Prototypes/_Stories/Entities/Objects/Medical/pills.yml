@@ -1,0 +1,137 @@
+- type: entity
+  parent: CMPill
+  id: STPillOxycodone
+  name: oxycodone pill (10u)
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 60
+        reagents:
+        - ReagentId: STOxycodone
+          Quantity: 10
+
+- type: entity
+  parent: CMPill
+  id: STPillTramadol
+  name: tramadol pill (15u)
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 60
+        reagents:
+        - ReagentId: STTramadol
+          Quantity: 15
+
+- type: entity
+  parent: CMPill
+  id: STPillParacetamol
+  name: paracetamol pill (15u)
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 60
+        reagents:
+        - ReagentId: STParacetamol
+          Quantity: 15
+
+- type: entity
+  parent: CMPill
+  id: STPillPeridaxon
+  name: peridaxon pill (10u)
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 60
+        reagents:
+        - ReagentId: STPeridaxon
+          Quantity: 10
+
+- type: entity
+  parent: CMPill
+  id: STPillAlkysine
+  name: alkysine pill (15u)
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 60
+        reagents:
+        - ReagentId: STAlkysine
+          Quantity: 15
+
+- type: entity
+  parent: CMPill
+  id: STPillQuickclot
+  name: quickclot pill (15u)
+  components:
+  - type: SolutionContainerManager
+    solutions:
+      food:
+        maxVol: 60
+        reagents:
+        - ReagentId: STQuickclot
+          Quantity: 15
+
+- type: entity
+  parent: RMCPillCanisterNoSkill
+  id: STPillCanisterOxycodone
+  name: oxycodone pill bottle
+  components:
+  - type: StorageFill
+    contents:
+    - id: STPillOxycodone
+      amount: 16
+
+- type: entity
+  parent: RMCPillCanisterNoSkill
+  id: STPillCanisterTramadol
+  name: tramadol pill bottle
+  components:
+  - type: StorageFill
+    contents:
+    - id: STPillTramadol
+      amount: 16
+
+- type: entity
+  parent: RMCPillCanisterNoSkill
+  id: STPillCanisterParacetamol
+  name: paracetamol pill bottle
+  components:
+  - type: StorageFill
+    contents:
+    - id: STPillParacetamol
+      amount: 16
+
+- type: entity
+  parent: RMCPillCanisterNoSkill
+  id: STPillCanisterPeridaxon
+  name: peridaxon pill bottle
+  components:
+  - type: StorageFill
+    contents:
+    - id: STPillPeridaxon
+      amount: 16
+
+- type: entity
+  parent: RMCPillCanisterNoSkill
+  id: STPillCanisterAlkysine
+  name: alkysine pill bottle
+  components:
+  - type: StorageFill
+    contents:
+    - id: STPillAlkysine
+      amount: 16
+
+- type: entity
+  parent: RMCPillCanisterNoSkill
+  id: STPillCanisterQuickclot
+  name: quickclot pill bottle
+  components:
+  - type: StorageFill
+    contents:
+    - id: STPillQuickclot
+      amount: 16

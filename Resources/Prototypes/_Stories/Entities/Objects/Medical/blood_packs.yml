@@ -1,0 +1,16 @@
+- type: entity
+  parent: CMBloodPack
+  id: STBloodPackOMinus
+  name: blood pack (O-)
+  suffix: O-
+  components:
+  - type: BloodType
+    bloodType: OMinus
+    randomizeOnInit: false
+  - type: SolutionContainerManager
+    solutions:
+      pack:
+        maxVol: 300
+        reagents:
+        - ReagentId: Blood
+          Quantity: 300

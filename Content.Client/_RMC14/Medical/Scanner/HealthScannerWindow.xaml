@@ -3,8 +3,10 @@
     xmlns:scanner="clr-namespace:Content.Client._RMC14.Medical.Scanner"
     xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
     xmlns:graphics="clr-namespace:Robust.Client.Graphics;assembly=Robust.Client"
-    MinSize="500 600">
+    MinSize="520 620">
+    <ScrollContainer HorizontalExpand="True" VerticalExpand="True">
     <BoxContainer Orientation="Vertical">
+        <BoxContainer Name="AlertsBannerContainer" Access="Public" Orientation="Vertical" Margin="0 0 0 5" />
         <BoxContainer Orientation="Horizontal">
             <Label Name="PatientLabel" Access="Public" />
             <Control HorizontalExpand="True" />
@@ -74,6 +76,10 @@
             <Label Text="Pulse:" MinWidth="160" Modulate="#5B88B0" />
             <RichTextLabel Name="PulseLabel" Access="Public" />
         </BoxContainer>
+        <BoxContainer Name="PainRow" Access="Public" Orientation="Horizontal" Visible="False">
+            <Label Text="{Loc st-scanner-pain}" MinWidth="160" Modulate="#5B88B0" />
+            <RichTextLabel Name="PainLabel" Access="Public" />
+        </BoxContainer>
         <Label Name="ChemicalContentsLabel" Access="Public" Text="Chemical Contents" Margin="0 20 0 0" />
         <cc:HSeparator Name="ChemicalContentsSeparator" Access="Public" Color="#4972A1" Margin="0 0 0 5" />
         <BoxContainer Orientation="Vertical">
@@ -85,10 +91,17 @@
             </PanelContainer>
             <BoxContainer Name="ChemicalsContainer" Access="Public" Orientation="Vertical" />
         </BoxContainer>
+        <Label Name="LimbsDamagedLabel" Access="Public" Text="{Loc st-scanner-limbs-damaged}" Visible="False" Margin="0 15 0 0" />
+        <cc:HSeparator Name="LimbsDamagedSeparator" Access="Public" Color="#4972A1" Visible="False" Margin="0 0 0 5" />
+        <BoxContainer Name="LimbsContainer" Access="Public" Orientation="Vertical" Visible="False" />
+        <Label Name="OrgansDamagedLabel" Access="Public" Text="{Loc st-scanner-organs-damaged}" Visible="False" Margin="0 15 0 0" />
+        <cc:HSeparator Name="OrgansDamagedSeparator" Access="Public" Color="#4972A1" Visible="False" Margin="0 0 0 5" />
+        <BoxContainer Name="OrgansContainer" Access="Public" Orientation="Vertical" Visible="False" />
         <Label Name="MedicalAdviceLabel" Access="Public" Text="Medical Advice" Margin="0 20 0 0" />
         <cc:HSeparator Name="MedicalAdviceSeparator" Access="Public" Color="#4972A1" Margin="0 0 0 5" />
         <BoxContainer Orientation="Vertical">
             <BoxContainer Name="AdviceContainer" Access="Public" Orientation="Vertical" />
         </BoxContainer>
     </BoxContainer>
+    </ScrollContainer>
 </scanner:HealthScannerWindow>
