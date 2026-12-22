@@ -9,6 +9,7 @@ using Content.Shared._RMC14.Dropship.AttachmentPoint;
 using Content.Shared._RMC14.Dropship.Utility.Components;
 using Content.Shared._RMC14.Dropship.Weapon;
 using Content.Shared._RMC14.Evacuation;
+using Content.Shared._RMC14.Marines;
 using Content.Shared._RMC14.Marines.Announce;
 using Content.Shared._RMC14.Marines.Skills;
 using Content.Shared._RMC14.Rules;
@@ -24,6 +25,8 @@ using Content.Shared.GameTicking;
 using Content.Shared.Ghost;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
+using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Shuttles.Components;
 using Content.Shared.Shuttles.Systems;
@@ -892,6 +895,26 @@ public abstract partial class SharedDropshipSystem : EntitySystem
 
             return false;
         }
+
+        // Stories-HijackBlockWithMarines-Start
+        var marines = EntityQueryEnumerator<MarineComponent, MobStateComponent, TransformComponent>();
+        while (marines.MoveNext(out _, out _, out var mobState, out var marineXform))
+        {
+            if (mobState.CurrentState == MobState.Dead)
+                continue;
+
+            if (marineXform.MapUid is { } marineMap && HasComp<RMCPlanetComponent>(marineMap))
+            {
+                var msg = Loc.GetString("rmc-dropship-invalid-hijack");
+                if (predicted)
+                    _popup.PopupClient(msg, computer, user, PopupType.MediumCaution);
+                else
+                    _popup.PopupEntity(msg, computer, user, PopupType.MediumCaution);
+
+                return false;
+            }
+        }
+        // Stories-HijackBlockWithMarines-End
 
         return true;
     }

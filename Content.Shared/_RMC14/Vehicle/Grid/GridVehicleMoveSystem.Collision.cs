@@ -22,6 +22,7 @@ using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Dynamics;
 using Robust.Shared.Collections;
 using Content.Shared._RMC14.Xenonids.Rest;
+using Content.Shared._Stories.ZLevels.Core.Components;
 
 namespace Content.Shared._RMC14.Vehicle;
 
@@ -1391,6 +1392,12 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
             return VehicleCollisionClass.SoftMob;
 
         // Stories-VehicleDoorFix-Start
+        if (HasComp<ZLevelHighGroundComponent>(other))
+            return VehicleCollisionClass.Hard;
+
+        if (isSmashable)
+            return VehicleCollisionClass.Breakable;
+
         if (hasDoor && !isBarricade && hardCollidable)
             return VehicleCollisionClass.Hard;
         // Stories-VehicleDoorFix-End

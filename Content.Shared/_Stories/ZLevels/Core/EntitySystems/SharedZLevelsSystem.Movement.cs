@@ -352,6 +352,7 @@ public abstract partial class SharedZLevelsSystem
                 _physics.SetLinearVelocity(ent, linVel, body: entPhysics);
             if (angVel != 0f)
                 _physics.SetAngularVelocity(ent, angVel, body: entPhysics);
+            _broadphase.RegenerateContacts((ent, entPhysics));
         }
 
         if (carried is { } carriedUid && Exists(carriedUid))

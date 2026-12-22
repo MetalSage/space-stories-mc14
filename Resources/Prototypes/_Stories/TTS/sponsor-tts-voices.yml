@@ -61,3 +61,19 @@
   id: viper
   category: "Кастомные"
   sponsorOnly: true
+
+- type: ttsVoice
+  name: "Пахан"
+  sex: Male
+  speaker: pahan
+  id: pahan
+  category: "Кастомные"
+  sponsorOnly: true
+
+- type: ttsVoice
+  name: "Синицын"
+  sex: Male
+  speaker: sinitzyn
+  id: sinitzyn
+  category: "Кастомные"
+  sponsorOnly: true
