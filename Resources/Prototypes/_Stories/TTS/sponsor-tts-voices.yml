@@ -69,11 +69,3 @@
   id: pahan
   category: "Кастомные"
   sponsorOnly: true
-
-- type: ttsVoice
-  name: "Синицын"
-  sex: Male
-  speaker: sinitzyn
-  id: sinitzyn
-  category: "Кастомные"
-  sponsorOnly: true
