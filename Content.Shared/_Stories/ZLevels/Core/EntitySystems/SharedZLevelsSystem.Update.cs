@@ -138,7 +138,22 @@ public abstract partial class SharedZLevelsSystem
 
         if (zPhysicsComponent.LocalPosition < -0.05f)
         {
-            if (TryMoveDownOrChasm(entity))
+            if (HasComp<Content.Shared.Vehicle.Components.VehicleComponent>(entity) ||
+                HasComp<Content.Shared._RMC14.Vehicle.GridVehicleMoverComponent>(entity))
+            {
+                if (Transform(entity).MapUid is { } curMap &&
+                    TryMapOffset(curMap, -1, out var mapBelow, out var mapBelowComp))
+                {
+                    var vehicleEv = new ZLevelVehicleTransitionAttemptEvent(-1, mapBelow, mapBelowComp.MapId);
+                    RaiseLocalEvent(entity, ref vehicleEv);
+                    if (vehicleEv.Blocked)
+                    {
+                        zPhysicsComponent.LocalPosition = 0f;
+                        zPhysicsComponent.Velocity = 0f;
+                    }
+                }
+            }
+            else if (TryMoveDownOrChasm(entity))
             {
                 zPhysicsComponent.LocalPosition += 1;
                 distanceToGround = zPhysicsComponent.LocalPosition - zPhysicsComponent.CachedGroundHeight;
@@ -164,8 +179,22 @@ public abstract partial class SharedZLevelsSystem
                 zPhysicsComponent.LocalPosition = 1;
                 zPhysicsComponent.Velocity = -zPhysicsComponent.Velocity * zPhysicsComponent.Bounciness;
             }
-            else if (!HasComp<Content.Shared.Vehicle.Components.VehicleComponent>(entity) &&
-                     !HasComp<Content.Shared._RMC14.Vehicle.GridVehicleMoverComponent>(entity))
+            else if (HasComp<Content.Shared.Vehicle.Components.VehicleComponent>(entity) ||
+                     HasComp<Content.Shared._RMC14.Vehicle.GridVehicleMoverComponent>(entity))
+            {
+                if (Transform(entity).MapUid is { } curMap &&
+                    TryMapOffset(curMap, 1, out var mapAbove, out var mapAboveComp))
+                {
+                    var vehicleEv = new ZLevelVehicleTransitionAttemptEvent(1, mapAbove, mapAboveComp.MapId);
+                    RaiseLocalEvent(entity, ref vehicleEv);
+                    if (vehicleEv.Blocked)
+                    {
+                        zPhysicsComponent.LocalPosition = 1f;
+                        zPhysicsComponent.Velocity = 0f;
+                    }
+                }
+            }
+            else
             {
                 if (TryMoveUp(entity))
                 {

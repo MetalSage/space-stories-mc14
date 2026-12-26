@@ -511,3 +511,11 @@ public sealed class ZCheckGravityEvent : EntityEventArgs
 {
     public float Gravity = 1f;
 }
+
+[ByRefEvent]
+public record struct ZLevelVehicleTransitionAttemptEvent(
+    int Offset,
+    EntityUid TargetMap,
+    MapId TargetMapId,
+    bool Handled = false,
+    bool Blocked = false);
