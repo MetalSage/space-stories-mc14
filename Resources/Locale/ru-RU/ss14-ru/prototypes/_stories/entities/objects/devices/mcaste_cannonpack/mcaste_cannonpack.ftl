@@ -1,2 +1,4 @@
-ent-STCannonPackBase = plasma cannon pack
-    .desc = A heavy back-mounted powerpack for supporting a set of dual plasma cannons. The pack's entire volume is taken up by capacitors and electronics used in operating the cannons, remotely linked to a bracer for operation.
+ent-STCannonPackBase = ранец плазменных пушек
+    .desc = Тяжёлый наспинный энергоблок, питающий пару сдвоенных плазменных пушек. Весь объём ранца занят конденсаторами и электроникой для управления пушками, удалённо связанными с наручами оператора.
+ent-STDeviceEnforcerCannonPack = комплект спаренных плазменных пушек
+    .desc = { ent-STCannonPackBase.desc }

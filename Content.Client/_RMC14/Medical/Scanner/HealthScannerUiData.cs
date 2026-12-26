@@ -79,7 +79,7 @@ public sealed partial class HealthScannerUiData
         AddGroup(uiState.Damage, false, window.ToxinLabel, Color.FromHex("#25CA4C"), ToxinGroup, Loc.GetString("rmc-health-analyzer-toxin"));
         AddGroup(uiState.Damage, false, window.OxygenLabel, Color.FromHex("#2E93DE"), AirlossGroup, Loc.GetString("rmc-health-analyzer-oxygen"));
 
-        if (uiState.Damage.DamageDict.GetValueOrDefault(GeneticGroup) > 0)
+        if (_protoManager.TryIndex<DamageGroupPrototype>(GeneticGroup, out var geneticProto) && uiState.Damage.TryGetDamageInGroup(geneticProto, out var genetic) && genetic > 0)
         {
             window.CloneBox.Visible = true;
             AddGroup(uiState.Damage, false, window.CloneLabel, Color.FromHex("#02c9c0"), GeneticGroup, Loc.GetString("rmc-health-analyzer-clone"));

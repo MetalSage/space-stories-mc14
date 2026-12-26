@@ -6,4 +6,4 @@ ent-STBeltTank = пояс M103 для боекомплекта бронемаш�
     .desc = M103 — это ограниченная серия снаряжения КМП США, специально разработанная для экипажей бронемашин для переноса боеприпасов.
 ent-STHunterPouchFilledEnforcer = { ent-STHunterPouch }
     .desc = { ent-STHunterPouch.desc }
-    .suffix = Enforcer filled
+    .suffix = Инфорсер, Заполненный
